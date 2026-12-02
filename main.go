@@ -9,15 +9,18 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/joho/godotenv"
 	"golang.org/x/crypto/bcrypt"
 	_ "modernc.org/sqlite"
 )
 
 var db *sql.DB
-var jwtSecret = []byte(os.Getenv("JWT_SECRET")) // Ambil secret dari environment variable
+var jwtSecret []byte
 
 func main() {
+	_ = godotenv.Load() // Load .env jika ada
 	// Cek apakah JWT_SECRET sudah diset, jika tidak
+	jwtSecret = []byte(os.Getenv("JWT_SECRET"))
 	if len(jwtSecret) == 0 {
 		log.Fatal("JWT_SECRET environment variable tidak diset!")
 	}
@@ -47,7 +50,7 @@ func main() {
 
 	// 3. Routing Web & REST API
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /login", showLoginPage)
+	mux.HandleFunc("GET /", showLoginPage)
 	mux.HandleFunc("POST /login", handleLogin)
 	mux.HandleFunc("GET /dashboard", authMiddleware(showDashboardPage))
 	mux.HandleFunc("GET /api/status", authMiddleware(apiStatusHandler))
